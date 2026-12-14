@@ -142,7 +142,7 @@
 		"ajv-keywords": "5.1.0",
 		"commander": "15.1.0",
 		"esbuild": "0.28.2",
-		"sast-json-schema": "0.7.2"
+		"sast-json-schema": "0.8.0"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.0.0",
