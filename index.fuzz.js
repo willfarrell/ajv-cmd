@@ -1,5 +1,5 @@
 import test from "node:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { compile, instance } from "./compile.js";
 import sast from "./sast.js";
 import validate from "./validate.js";

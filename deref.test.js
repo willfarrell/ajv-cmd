@@ -1,6 +1,8 @@
 // Copyright 2026 will Farrell, and ajv-cmd contributors.
 // SPDX-License-Identifier: MIT
 import { rejects, strictEqual } from "node:assert";
+import dns from "node:dns/promises";
+import { syncBuiltinESMExports } from "node:module";
 import test from "node:test";
 import deref from "./deref.js";
 
@@ -61,6 +63,22 @@ test("deref concurrent calls each resolve their own seeded schemas", async (t) =
 test("deref default export should be deref function", async () => {
 	const mod = await import("./deref.js");
 	strictEqual(mod.default, mod.deref);
+});
+
+test("deref without --offline goes to the network for an uncached remote $ref", async (t) => {
+	// Refusing remote $refs is opt-in. Failing the DNS lookup, the first thing
+	// ref-parser's HTTP resolver does, proves the network path was taken while
+	// keeping the test itself off the network.
+	const lookupMock = t.mock.method(dns, "lookup", async () => {
+		throw new Error("stubbed DNS failure");
+	});
+	syncBuiltinESMExports();
+	t.after(() => {
+		lookupMock.mock.restore();
+		syncBuiltinESMExports();
+	});
+	await rejects(() => deref(mainSchema()), /stubbed DNS failure/);
+	strictEqual(lookupMock.mock.calls[0].arguments[0], "example.com");
 });
 
 test("deref --offline rejects an uncached remote $ref with a clear message", async () => {

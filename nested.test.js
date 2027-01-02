@@ -139,6 +139,14 @@ test("nested wraps a boolean schema as-is", () => {
 	strictEqual(compile(nested("/body", true))({ body: 1 }), true);
 });
 
+test("nested passes null through for the compiler to reject", () => {
+	// `null` is not a schema. It must reach ajv untouched and fail there, rather
+	// than become `{}` (accept everything) or a TypeError about reading `$id`.
+	const result = nested("/body", null);
+	strictEqual(result.properties.body, null);
+	throws(() => compile(result), /schema is invalid/);
+});
+
 test("nested does not mutate the schema it is given", () => {
 	const schema = {
 		$defs: { age: { type: "number" } },
@@ -148,6 +156,10 @@ test("nested does not mutate the schema it is given", () => {
 	const before = structuredClone(schema);
 	nested("/body", schema);
 	deepStrictEqual(schema, before);
+});
+
+test("nested accepts a pointer to a single-character property", () => {
+	deepStrictEqual(nested("/a", body).required, ["a"]);
 });
 
 test("nested rejects a pointer that is not a JSON Pointer to a property", () => {
